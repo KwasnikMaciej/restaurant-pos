@@ -16,7 +16,14 @@ type Product = {
   category: Exclude<Category, 'Wszystko'>
   price: number
   image: string
+  imageFit?: 'contain'
   tag?: string
+}
+
+function productImageStyle(product: Product) {
+  return product.imageFit === 'contain'
+    ? { objectFit: 'contain' as const, backgroundColor: '#fff', padding: '4px' }
+    : undefined
 }
 
 type CartItem = {
@@ -76,16 +83,20 @@ const products: Product[] = [
   { id: 'barley-soup', name: 'Krupnik', description: 'Kasza jęczmienna, warzywa korzeniowe i natka', category: 'Zupy', price: 2000, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
 
   // Dania główne
-  { id: 'cutlet', name: 'Kotlet schabowy', description: 'Panierowany schab, ziemniaki puree i mizeria', category: 'Dania główne', price: 4200, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85', tag: 'Bestseller' },
-  { id: 'pierogi', name: 'Pierogi ruskie', description: 'Ręcznie lepione pierogi z twarogiem i ziemniakami, cebulka', category: 'Dania główne', price: 3200, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=85' },
-  { id: 'salmon', name: 'Łosoś pieczony', description: 'Filet z łososia, pieczone ziemniaki i warzywa sezonowe', category: 'Dania główne', price: 5200, image: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=900&q=85' },
+  { id: 'margherita', name: 'Pizza Margherita', description: 'Sos pomidorowy, mozzarella, świeża bazylia i oliwa', category: 'Dania główne', price: 3400, image: 'https://fatto.com.au/img/b6GWbS2xcX-UL_IMAGEC6enxo.webp', tag: 'Bez mięsa' },
+  { id: 'pomodoro', name: 'Spaghetti al pomodoro', description: 'Makaron w sosie z pomidorów, czosnku i oliwy ze świeżą bazylią', category: 'Dania główne', price: 3200, image: 'https://media-assets.lacucinaitaliana.it/photos/6411f3da3d6fc4cae3c3892b/1%3A1/w_1600%2Cc_limit/photo-07201503701.jpg', tag: 'Bez mięsa' },
+  { id: 'falafel', name: 'Falafel z hummusem', description: 'Kotleciki z ciecierzycy, hummus, ogórek, pomidor i sos tahini', category: 'Dania główne', price: 3500, image: 'https://slimmingviolet.com/wp-content/uploads/2024/07/falafel-hummus-bowl.png', tag: 'Bez mięsa' },
+  { id: 'chicken-tacos', name: 'Tacos z kurczakiem', description: 'Kukurydziane tortille, grillowany kurczak, salsa pomidorowa, kolendra i limonka', category: 'Dania główne', price: 3800, image: 'https://img1.elyerromenu.com/images/restaurante-bar-gourmet/taco-de-pollo-v/img.webp' },
+  { id: 'cutlet', name: 'Kotlet schabowy', description: 'Panierowany schab, ziemniaki puree i mizeria', category: 'Dania główne', price: 4200, image: 'https://gniazdo-smaku.pl/uploads/blogfoto/large_697e8cc2c1273_c32d.webp', tag: 'Bestseller' },
+  { id: 'pierogi', name: 'Pierogi ruskie', description: 'Ręcznie lepione pierogi z twarogiem i ziemniakami, cebulka', category: 'Dania główne', price: 3200, image: 'https://images.ctfassets.net/jpo18ojnqq5r/2MWY5X0vDn9JOVTbxfAMup/00d735f6ad663cea5f24d4a215968607/pierogi_ruskie.jpg' },
+  { id: 'salmon', name: 'Łosoś pieczony', description: 'Filet z łososia, pieczone ziemniaki i warzywa sezonowe', category: 'Dania główne', price: 5200, image: 'https://www.godamaten.se/assets/images/uploads/2026/03/ugnsbakad-lax-med-potatis-och-kall-sas-en-smakrik-klassiker.webp' },
   { id: 'burger', name: 'Burger wołowy', description: 'Wołowina, cheddar, sałata, pomidor i sos firmowy', category: 'Dania główne', price: 3900, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'golonka', name: 'Golonka pieczona', description: 'Długo pieczona golonka, kapusta zasmażana i chrzan', category: 'Dania główne', price: 4900, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85' },
-  { id: 'duck', name: 'Kaczka pieczona z jabłkiem', description: 'Udko kaczki, pieczone jabłko, kluski i modra kapusta', category: 'Dania główne', price: 5900, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85', tag: 'Specjał szefa' },
-  { id: 'bigos', name: 'Bigos staropolski', description: 'Kapusta kiszona i świeża, mięsa, kiełbasa i przyprawy', category: 'Dania główne', price: 3600, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-  { id: 'cabbage-rolls', name: 'Gołąbki w sosie pomidorowym', description: 'Liście kapusty, farsz mięsno-ryżowy i sos pomidorowy', category: 'Dania główne', price: 3400, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'hungarian-pancake', name: 'Placek po węgiersku', description: 'Duży placek ziemniaczany z gulaszem i kleksem śmietany', category: 'Dania główne', price: 3900, image: 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=900&q=85' },
-  { id: 'dumplings-meat', name: 'Pierogi z mięsem', description: 'Pierogi z farszem mięsnym, okraszone cebulką', category: 'Dania główne', price: 3300, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=85' },
+  { id: 'golonka', name: 'Golonka pieczona', description: 'Długo pieczona golonka, kapusta zasmażana i chrzan', category: 'Dania główne', price: 4900, image: 'https://kep.index.hu/1/0/5655/56559/565597/56559705_4182001_943bfac970e5d946916fb68575d819c9_wm.jpg' },
+  { id: 'duck', name: 'Kaczka pieczona z jabłkiem', description: 'Udko kaczki, pieczone jabłko, kluski i modra kapusta', category: 'Dania główne', price: 5900, image: 'https://receptmegoszto.hu/keptar_receptek/1260.jpg', tag: 'Specjał szefa' },
+  { id: 'bigos', name: 'Bigos staropolski', description: 'Kapusta kiszona i świeża, mięsa, kiełbasa i przyprawy', category: 'Dania główne', price: 3600, image: 'https://sebplatform.api.groupe-seb.com/statics/60159dff-5866-4102-949f-c61a520ca1b2.jpeg?fit=scale&w=1920' },
+  { id: 'cabbage-rolls', name: 'Gołąbki w sosie pomidorowym', description: 'Liście kapusty, farsz mięsno-ryżowy i sos pomidorowy', category: 'Dania główne', price: 3400, image: 'https://kuchnia.mojegotowanie.pl/media/cache/default_big_format/uploads/media/default/0003/02/golabki_1.jpg' },
+  { id: 'hungarian-pancake', name: 'Placek po węgiersku', description: 'Duży placek ziemniaczany z gulaszem i kleksem śmietany', category: 'Dania główne', price: 3900, image: 'https://ocdn.eu/pulscms-transforms/1/OvBk9kuTURBXy9hNjhjNTZiZC0yM2Q0LTQyMTUtYWY0Mi0yZjVmYTI4NTdjYWIuanBlZ5GTAs0DSADeAAKhMAGhMQE' },
+  { id: 'dumplings-meat', name: 'Pierogi z mięsem', description: 'Pierogi z farszem mięsnym, okraszone cebulką', category: 'Dania główne', price: 3300, image: 'https://static.pyszne.pl/images/restaurants/pl/RO7NO3QN/products/9447583_domowepierogiutani_food_pierogizmiesem.png' },
 
   // Desery
   { id: 'cake', name: 'Sernik domowy', description: 'Kremowy sernik z sosem owocowym', category: 'Desery', price: 2100, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85', tag: 'Domowy wypiek' },
@@ -100,6 +111,9 @@ const products: Product[] = [
   { id: 'cheesecake-brownie', name: 'Brownie czekoladowe', description: 'Wilgotne ciasto czekoladowe z sosem waniliowym', category: 'Desery', price: 2000, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=85' },
 
   // Napoje
+  { id: 'coca-cola', name: 'Coca-Cola', description: 'Klasyczna cola — puszka 330 ml', category: 'Napoje', price: 1000, image: 'https://www.cocacolaep.com/assets/Uploads/key-statistics/330ML-CAN.png', imageFit: 'contain' },
+  { id: 'fanta', name: 'Fanta', description: 'Gazowany napój pomarańczowy — puszka 330 ml', category: 'Napoje', price: 1000, image: 'https://zakupy.auchan.pl/images-v3/91f3b8f0-9eaa-434b-8554-b0f1db433c99/0fbcee2f-fde2-4d96-bc06-4b06946d8c95/500x500.jpg', imageFit: 'contain' },
+  { id: 'sprite', name: 'Sprite', description: 'Gazowany napój cytrynowo-limonkowy — puszka 330 ml', category: 'Napoje', price: 1000, image: 'https://www.coca-cola.com/content/dam/onexp/gr/el/sprite-2024/sprite.png', imageFit: 'contain' },
   { id: 'lemonade', name: 'Lemoniada domowa', description: 'Cytryna, mięta i lód — 400 ml', category: 'Napoje', price: 1400, image: 'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=900&q=85', tag: 'Orzeźwiająca' },
   { id: 'compote', name: 'Kompot dnia', description: 'Domowy napój owocowy — 250 ml', category: 'Napoje', price: 800, image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=85' },
   { id: 'coffee', name: 'Kawa mleczna', description: 'Świeżo parzona kawa z mlekiem', category: 'Napoje', price: 1300, image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85' },
@@ -366,7 +380,7 @@ export function WaiterWorkspace({ onLogout }: WaiterWorkspaceProps) {
               const inCart = cart.find((item) => item.product.id === product.id)?.quantity ?? 0
               return <article className={inCart > 0 ? 'product-card product-card-selected' : 'product-card'} key={product.id}>
                 <div className="product-image-wrap">
-                  <img className="product-image" src={product.image} alt={product.name} loading="lazy" />
+                  <img className="product-image" src={product.image} style={productImageStyle(product)} referrerPolicy="no-referrer" alt={product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   {inCart > 0 && <span className="product-in-cart">{inCart} w zamówieniu</span>}
                   <button className="quick-add" type="button" aria-label={`Dodaj ${product.name} do koszyka`} onClick={() => addToCart(product)}>+</button>
@@ -406,7 +420,7 @@ export function WaiterWorkspace({ onLogout }: WaiterWorkspaceProps) {
               <div className="cart-items">
                 {cart.map(({ product, quantity }) => (
                   <div className="cart-item" key={product.id}>
-                    <img src={product.image} alt="" />
+                    <img src={product.image} style={productImageStyle(product)} referrerPolicy="no-referrer" alt="" />
                     <div className="cart-item-info">
                       <strong>{product.name}</strong><span>{formatPrice(product.price)}</span>
                       <div className="quantity-control" aria-label={`Ilość: ${quantity} — ${product.name}`}>
