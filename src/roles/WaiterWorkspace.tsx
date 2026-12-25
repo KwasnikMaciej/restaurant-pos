@@ -1,3 +1,4 @@
+import { products, type Category, type Product } from '../domain/menu'
 import { useEffect, useMemo, useState } from 'react'
 import { connectPrinter, disconnectPrinter, getPrinterConnection, printTestReceipt } from '../printing/mx06-printer'
 import { APP_VERSION } from '../version'
@@ -7,18 +8,8 @@ import { dailyLunchPool, getDailyLunch, getWarsawDateKey } from '../domain/daily
 declare const __BUILD_TIMESTAMP__: string
 import '../App.css'
 
-type Category = 'Wszystko' | 'Lunch dnia' | 'Przystawki' | 'Zupy' | 'Dania główne' | 'Desery' | 'Napoje'
-
-type Product = {
-  id: string
-  name: string
-  description: string
-  category: Exclude<Category, 'Wszystko'>
-  price: number
-  image: string
-  imageFit?: 'contain'
-  tag?: string
-}
+// Open orders saved before the photo migration still contain external URLs.
+const menuImages = new Map([...products, ...dailyLunchPool].map(item => [item.id, item.image]))
 
 function productImageStyle(product: Product) {
   return product.imageFit === 'contain'
@@ -55,77 +46,6 @@ const categories: Category[] = [
   'Dania główne',
   'Desery',
   'Napoje',
-]
-
-const products: Product[] = [
-  // Przystawki — ceny i kompozycje inspirowane typowymi kartami polskich restauracji.
-  { id: 'tatar', name: 'Tatar wołowy', description: 'Siekana wołowina, żółtko, ogórek kiszony, cebulka i grzanki', category: 'Przystawki', price: 3900, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-  { id: 'bruschetta', name: 'Bruschetta z pomidorami', description: 'Grzanki, dojrzałe pomidory, bazylia i oliwa', category: 'Przystawki', price: 2600, image: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=900&q=85', tag: 'Wegetariańskie' },
-  { id: 'cheese', name: 'Ser panierowany z żurawiną', description: 'Chrupiący ser, żurawina i sałata z winegretem', category: 'Przystawki', price: 2900, image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=85' },
-  { id: 'fries', name: 'Frytki z dipem czosnkowym', description: 'Złociste frytki i domowy sos czosnkowy', category: 'Przystawki', price: 1600, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85' },
-  { id: 'herring', name: 'Śledź w oleju', description: 'Filety śledziowe, cebulka, olej lniany i pieczywo', category: 'Przystawki', price: 2400, image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=85' },
-  { id: 'lard', name: 'Chleb ze smalcem i ogórkiem', description: 'Domowy smalec, ogórek kiszony i świeży chleb', category: 'Przystawki', price: 1800, image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=85', tag: 'Domowy klasyk' },
-  { id: 'potato-pancakes-starter', name: 'Placki ziemniaczane', description: 'Chrupiące placki ze śmietaną i koperkiem', category: 'Przystawki', price: 2200, image: 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=900&q=85', tag: 'Wegetariańskie' },
-  { id: 'oscypek', name: 'Grillowany oscypek', description: 'Podhalański ser z konfiturą z żurawiny', category: 'Przystawki', price: 2700, image: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=900&q=85' },
-  { id: 'pate', name: 'Pasztet domowy', description: 'Pasztet pieczony, konfitura z cebuli i pieczywo', category: 'Przystawki', price: 2500, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-  { id: 'vegetable-salad', name: 'Sałatka jarzynowa', description: 'Warzywa korzeniowe, jajko, groszek i majonez', category: 'Przystawki', price: 1900, image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85', tag: 'Wegetariańskie' },
-
-  // Zupy
-  { id: 'soup', name: 'Rosół domowy', description: 'Bulion drobiowo-wołowy, makaron, marchew i natka pietruszki', category: 'Zupy', price: 1900, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85', tag: 'Domowy klasyk' },
-  { id: 'zurek', name: 'Żurek z jajkiem i kiełbasą', description: 'Zakwas żytni, biała kiełbasa, jajko i majeranek', category: 'Zupy', price: 2600, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'tomato-soup', name: 'Krem pomidorowy', description: 'Pomidory, śmietanka, bazylia i grzanki', category: 'Zupy', price: 2200, image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=900&q=85', tag: 'Łagodny smak' },
-  { id: 'borscht', name: 'Barszcz czerwony', description: 'Aromatyczny barszcz z majerankiem, podawany z uszkami', category: 'Zupy', price: 2400, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-  { id: 'tripe-soup', name: 'Flaki wołowe', description: 'Tradycyjna zupa wołowa z majerankiem i warzywami', category: 'Zupy', price: 2800, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'pickle-soup', name: 'Zupa ogórkowa', description: 'Kiszone ogórki, ziemniaki, marchew i koperek', category: 'Zupy', price: 2100, image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=900&q=85', tag: 'Domowy klasyk' },
-  { id: 'mushroom-soup', name: 'Zupa grzybowa', description: 'Leśne grzyby, śmietanka i łazanki', category: 'Zupy', price: 2600, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-  { id: 'cabbage-soup', name: 'Kapuśniak', description: 'Kiszona kapusta, ziemniaki i wędzonka', category: 'Zupy', price: 2300, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'cold-beet-soup', name: 'Chłodnik litewski', description: 'Botwinka, kefir, ogórek, rzodkiewka i jajko', category: 'Zupy', price: 2400, image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=900&q=85', tag: 'Sezonowy' },
-  { id: 'barley-soup', name: 'Krupnik', description: 'Kasza jęczmienna, warzywa korzeniowe i natka', category: 'Zupy', price: 2000, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85' },
-
-  // Dania główne
-  { id: 'margherita', name: 'Pizza Margherita', description: 'Sos pomidorowy, mozzarella, świeża bazylia i oliwa', category: 'Dania główne', price: 3400, image: 'https://fatto.com.au/img/b6GWbS2xcX-UL_IMAGEC6enxo.webp', tag: 'Bez mięsa' },
-  { id: 'pomodoro', name: 'Spaghetti al pomodoro', description: 'Makaron w sosie z pomidorów, czosnku i oliwy ze świeżą bazylią', category: 'Dania główne', price: 3200, image: 'https://media-assets.lacucinaitaliana.it/photos/6411f3da3d6fc4cae3c3892b/1%3A1/w_1600%2Cc_limit/photo-07201503701.jpg', tag: 'Bez mięsa' },
-  { id: 'falafel', name: 'Falafel z hummusem', description: 'Kotleciki z ciecierzycy, hummus, ogórek, pomidor i sos tahini', category: 'Dania główne', price: 3500, image: 'https://slimmingviolet.com/wp-content/uploads/2024/07/falafel-hummus-bowl.png', tag: 'Bez mięsa' },
-  { id: 'chicken-tacos', name: 'Tacos z kurczakiem', description: 'Kukurydziane tortille, grillowany kurczak, salsa pomidorowa, kolendra i limonka', category: 'Dania główne', price: 3800, image: 'https://img1.elyerromenu.com/images/restaurante-bar-gourmet/taco-de-pollo-v/img.webp' },
-  { id: 'cutlet', name: 'Kotlet schabowy', description: 'Panierowany schab, ziemniaki puree i mizeria', category: 'Dania główne', price: 4200, image: 'https://gniazdo-smaku.pl/uploads/blogfoto/large_697e8cc2c1273_c32d.webp', tag: 'Bestseller' },
-  { id: 'pierogi', name: 'Pierogi ruskie', description: 'Ręcznie lepione pierogi z twarogiem i ziemniakami, cebulka', category: 'Dania główne', price: 3200, image: 'https://images.ctfassets.net/jpo18ojnqq5r/2MWY5X0vDn9JOVTbxfAMup/00d735f6ad663cea5f24d4a215968607/pierogi_ruskie.jpg' },
-  { id: 'salmon', name: 'Łosoś pieczony', description: 'Filet z łososia, pieczone ziemniaki i warzywa sezonowe', category: 'Dania główne', price: 5200, image: 'https://www.godamaten.se/assets/images/uploads/2026/03/ugnsbakad-lax-med-potatis-och-kall-sas-en-smakrik-klassiker.webp' },
-  { id: 'burger', name: 'Burger wołowy', description: 'Wołowina, cheddar, sałata, pomidor i sos firmowy', category: 'Dania główne', price: 3900, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85' },
-  { id: 'golonka', name: 'Golonka pieczona', description: 'Długo pieczona golonka, kapusta zasmażana i chrzan', category: 'Dania główne', price: 4900, image: 'https://kep.index.hu/1/0/5655/56559/565597/56559705_4182001_943bfac970e5d946916fb68575d819c9_wm.jpg' },
-  { id: 'duck', name: 'Kaczka pieczona z jabłkiem', description: 'Udko kaczki, pieczone jabłko, kluski i modra kapusta', category: 'Dania główne', price: 5900, image: 'https://receptmegoszto.hu/keptar_receptek/1260.jpg', tag: 'Specjał szefa' },
-  { id: 'bigos', name: 'Bigos staropolski', description: 'Kapusta kiszona i świeża, mięsa, kiełbasa i przyprawy', category: 'Dania główne', price: 3600, image: 'https://sebplatform.api.groupe-seb.com/statics/60159dff-5866-4102-949f-c61a520ca1b2.jpeg?fit=scale&w=1920' },
-  { id: 'cabbage-rolls', name: 'Gołąbki w sosie pomidorowym', description: 'Liście kapusty, farsz mięsno-ryżowy i sos pomidorowy', category: 'Dania główne', price: 3400, image: 'https://kuchnia.mojegotowanie.pl/media/cache/default_big_format/uploads/media/default/0003/02/golabki_1.jpg' },
-  { id: 'hungarian-pancake', name: 'Placek po węgiersku', description: 'Duży placek ziemniaczany z gulaszem i kleksem śmietany', category: 'Dania główne', price: 3900, image: 'https://ocdn.eu/pulscms-transforms/1/OvBk9kuTURBXy9hNjhjNTZiZC0yM2Q0LTQyMTUtYWY0Mi0yZjVmYTI4NTdjYWIuanBlZ5GTAs0DSADeAAKhMAGhMQE' },
-  { id: 'dumplings-meat', name: 'Pierogi z mięsem', description: 'Pierogi z farszem mięsnym, okraszone cebulką', category: 'Dania główne', price: 3300, image: 'https://static.pyszne.pl/images/restaurants/pl/RO7NO3QN/products/9447583_domowepierogiutani_food_pierogizmiesem.png' },
-
-  // Desery
-  { id: 'cake', name: 'Sernik domowy', description: 'Kremowy sernik z sosem owocowym', category: 'Desery', price: 2100, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85', tag: 'Domowy wypiek' },
-  { id: 'apple-pie', name: 'Szarlotka na ciepło', description: 'Jabłka z cynamonem, kruszonka i gałka lodów', category: 'Desery', price: 2300, image: 'https://images.unsplash.com/photo-1562007908-17c67e878c1b?auto=format&fit=crop&w=900&q=85' },
-  { id: 'icecream', name: 'Lody waniliowe', description: 'Trzy gałki lodów z polewą czekoladową', category: 'Desery', price: 1700, image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=85' },
-  { id: 'pancakes-sweet', name: 'Naleśniki z twarogiem', description: 'Naleśniki z waniliowym twarogiem i sosem malinowym', category: 'Desery', price: 2400, image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=900&q=85' },
-  { id: 'racuchy', name: 'Racuchy z jabłkami', description: 'Puszyste racuchy oprószone cukrem pudrem', category: 'Desery', price: 2200, image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=900&q=85', tag: 'Domowy klasyk' },
-  { id: 'poppy-cake', name: 'Makowiec', description: 'Makowiec zawijany z bakaliami i lukrem', category: 'Desery', price: 1900, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85' },
-  { id: 'cream-cake', name: 'Kremówka', description: 'Ciasto francuskie, krem waniliowy i cukier puder', category: 'Desery', price: 2100, image: 'https://images.unsplash.com/photo-1562007908-17c67e878c1b?auto=format&fit=crop&w=900&q=85' },
-  { id: 'gingerbread', name: 'Piernik z powidłami', description: 'Korzenne ciasto, powidła śliwkowe i delikatna polewa', category: 'Desery', price: 1800, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85' },
-  { id: 'paczki', name: 'Pączek z konfiturą', description: 'Puszysty pączek z konfiturą różaną i cukrem pudrem', category: 'Desery', price: 1200, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=85' },
-  { id: 'cheesecake-brownie', name: 'Brownie czekoladowe', description: 'Wilgotne ciasto czekoladowe z sosem waniliowym', category: 'Desery', price: 2000, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=85' },
-
-  // Napoje
-  { id: 'coca-cola', name: 'Coca-Cola', description: 'Klasyczna cola — puszka 330 ml', category: 'Napoje', price: 1000, image: 'menu/coca-cola.webp', imageFit: 'contain' },
-  { id: 'fanta', name: 'Fanta', description: 'Gazowany napój pomarańczowy — puszka 330 ml', category: 'Napoje', price: 1000, image: 'menu/fanta.webp', imageFit: 'contain' },
-  { id: 'sprite', name: 'Sprite', description: 'Gazowany napój cytrynowo-limonkowy — puszka 330 ml', category: 'Napoje', price: 1000, image: 'menu/sprite.webp', imageFit: 'contain' },
-  { id: 'lemonade', name: 'Lemoniada domowa', description: 'Cytryna, mięta i lód — 400 ml', category: 'Napoje', price: 1400, image: 'menu/lemonade.webp', tag: 'Orzeźwiająca' },
-  { id: 'compote', name: 'Kompot dnia', description: 'Domowy napój owocowy — 250 ml', category: 'Napoje', price: 800, image: 'menu/compote.webp' },
-  { id: 'coffee', name: 'Kawa mleczna', description: 'Świeżo parzona kawa z mlekiem', category: 'Napoje', price: 1300, image: 'menu/coffee.webp' },
-  { id: 'tea', name: 'Herbata z cytryną', description: 'Czarna herbata, cytryna i miód podawany osobno', category: 'Napoje', price: 1000, image: 'menu/tea.webp' },
-  { id: 'still-water', name: 'Woda niegazowana', description: 'Woda mineralna — 330 ml', category: 'Napoje', price: 800, image: 'menu/still-water.webp' },
-  { id: 'sparkling-water', name: 'Woda gazowana', description: 'Woda mineralna — 330 ml', category: 'Napoje', price: 800, image: 'menu/sparkling-water.webp' },
-  { id: 'apple-juice', name: 'Sok jabłkowy', description: 'Sok 100% — 250 ml', category: 'Napoje', price: 900, image: 'menu/apple-juice.webp' },
-  { id: 'orange-juice', name: 'Sok pomarańczowy', description: 'Świeżo wyciskany sok z pomarańczy — 250 ml', category: 'Napoje', price: 1400, image: 'menu/orange-juice.webp' },
-  { id: 'strawberry-smoothie', name: 'Koktajl truskawkowy', description: 'Truskawki i jogurt naturalny — 300 ml', category: 'Napoje', price: 1600, image: 'menu/strawberry-smoothie.webp' },
-  { id: 'orangeade', name: 'Oranżada rzemieślnicza', description: 'Gazowany napój pomarańczowy — 250 ml', category: 'Napoje', price: 1000, image: 'menu/orangeade.webp' },
-  { id: 'espresso', name: 'Espresso', description: 'Mała czarna kawa — pojedyncze espresso', category: 'Napoje', price: 1000, image: 'menu/espresso.webp' },
-  { id: 'hot-chocolate', name: 'Gorąca czekolada', description: 'Gęsta czekolada na mleku, podawana na gorąco', category: 'Napoje', price: 1600, image: 'menu/hot-chocolate.webp' },
 ]
 
 const formatPrice = (priceInGrosze: number) =>
@@ -382,7 +302,7 @@ export function WaiterWorkspace({ onLogout }: WaiterWorkspaceProps) {
               const inCart = cart.find((item) => item.product.id === product.id)?.quantity ?? 0
               return <article className={inCart > 0 ? 'product-card product-card-selected' : 'product-card'} key={product.id}>
                 <div className="product-image-wrap">
-                  <img className="product-image" src={product.image} style={productImageStyle(product)} referrerPolicy="no-referrer" alt={product.name} loading="lazy" />
+                  <img className="product-image" src={product.image} style={productImageStyle(product)} alt={product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   {inCart > 0 && <span className="product-in-cart">{inCart} w zamówieniu</span>}
                   <button className="quick-add" type="button" aria-label={`Dodaj ${product.name} do koszyka`} onClick={() => addToCart(product)}>+</button>
@@ -422,7 +342,7 @@ export function WaiterWorkspace({ onLogout }: WaiterWorkspaceProps) {
               <div className="cart-items">
                 {cart.map(({ product, quantity }) => (
                   <div className="cart-item" key={product.id}>
-                    <img src={product.image} style={productImageStyle(product)} referrerPolicy="no-referrer" alt="" />
+                    <img src={menuImages.get(product.id) ?? product.image} style={productImageStyle(product)} alt="" />
                     <div className="cart-item-info">
                       <strong>{product.name}</strong><span>{formatPrice(product.price)}</span>
                       <div className="quantity-control" aria-label={`Ilość: ${quantity} — ${product.name}`}>
